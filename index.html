@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>„Bajki robotów” – Test próbny (Klasa 6 SP)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --border: #dfe3ec;
+      --fg: #181d27;
+      --muted: #5b6475;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #eef1f7;
+      --secondary-fg: #1f2937;
+      --success: #15803d;
+      --success-bg: #ecfdf3;
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+      --warning: #b45309;
+      --info-bg: #eff6ff;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --card: #171e2c;
+      --border: #2a3447;
+      --fg: #edf2f7;
+      --muted: #9aa6bc;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --secondary: #222c3e;
+      --secondary-fg: #e2e8f0;
+      --success: #4ade80;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --error: #f87171;
+      --error-bg: rgba(239, 68, 68, 0.14);
+      --warning: #fbbf24;
+      --info-bg: rgba(59, 130, 246, 0.14);
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .stack > * + * { margin-top: 20px; }
+    .stack-sm > * + * { margin-top: 12px; }
+    .stack-xs > * + * { margin-top: 8px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+    }
+
+    .badge-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 3.2vw, 26px);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover { background: var(--secondary); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary);
+      opacity: 0.92;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      white-space: nowrap;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { background: var(--secondary); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .progress-col { flex: 1 1 240px; min-width: 0; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--secondary);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    /* Score Banner */
+    .score-banner {
+      border: 2px solid var(--primary);
+    }
+
+    .score-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-big {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .score-grade {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .topic-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      font-size: 13px;
+    }
+
+    /* Questions */
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding-top: 6px;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .q-type {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .options-tf {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.4;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .opt-btn:hover { background: var(--secondary); }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--info-bg);
+      font-weight: 600;
+    }
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      font-weight: 600;
+    }
+    .opt-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    .opt-key {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card);
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .feedback-ok { border-color: var(--success); background: var(--success-bg); }
+    .feedback-err { border-color: var(--error); background: var(--error-bg); }
+    .feedback-info { border-color: var(--primary); background: var(--info-bg); }
+
+    .text-ok { color: var(--success); font-weight: 700; }
+    .text-err { color: var(--error); font-weight: 700; }
+    .text-warn { color: var(--warning); font-weight: 700; }
+
+    textarea {
+      width: 100%;
+      min-height: 84px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Sorter */
+    .sorter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+
+    .sorter-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sorter-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sorter-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+
+    .sorter-btn:hover { background: var(--secondary); }
+    .sorter-btn.correct { border-color: var(--success); background: var(--success-bg); }
+    .sorter-btn.wrong { border-color: var(--error); background: var(--error-bg); }
+
+    /* Study Guide */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .subcard {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    ul.clean-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 14px;
+    }
+
+    ul.clean-list li + li { margin-top: 5px; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 12px 10px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th { color: var(--muted); font-weight: 700; font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--secondary);
+    }
+
+    .pre-line { white-space: pre-line; }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-top: 12px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container stack">
+
+    <!-- Header -->
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div class="badges">
+            <span class="badge">Klasa 6 SP</span>
+            <span class="badge">Język polski</span>
+            <span class="badge badge-outline">Stanisław Lem</span>
+          </div>
+          <h1>„Bajki robotów” – Test próbny przed sprawdzianem</h1>
+          <p class="muted">
+            Zakres: co to jest neologizm • neologizmy w „Bajkach robotów” • cechy baśni • cechy science fiction • wybrane opowiadania z podstawy programowej.
+          </p>
+        </div>
+        <div class="btn-row no-print">
+          <button class="btn" id="theme-btn" onclick="toggleTheme()">Tryb ciemny</button>
+          <button class="btn" onclick="window.print()">Drukuj</button>
+          <button class="btn" onclick="resetQuiz()">Zacznij od nowa</button>
+        </div>
+      </div>
+
+      <nav class="tabs no-print" role="tablist">
+        <button id="tab-test" class="tab-btn" role="tab" aria-selected="true" onclick="switchTab('test')">1. Test próbny (16 + 4)</button>
+        <button id="tab-sorter" class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('sorter')">2. Gra: Baśń czy Sci-Fi?</button>
+        <button id="tab-guide" class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('guide')">3. Ściągawka do nauki</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: TEST -->
+    <main id="panel-test" class="stack">
+      <section class="card progress-bar-wrap no-print">
+        <div class="progress-col">
+          <div class="progress-meta">
+            <span class="muted">Postęp w części zamkniętej</span>
+            <strong id="progress-label">0 / 16 odpowiedzi</strong>
+          </div>
+          <div class="progress-track">
+            <div id="progress-bar" class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <label class="toggle-label">
+            <input id="instant-mode" type="checkbox" />
+            <span>Sprawdzaj na bieżąco</span>
+          </label>
+          <button class="btn btn-primary" onclick="gradeQuiz()">Sprawdź test</button>
+        </div>
+      </section>
+
+      <section id="score-banner" class="card score-banner hidden">
+        <div class="score-top">
+          <div>
+            <p class="xs muted" style="text-transform:uppercase;font-weight:700;letter-spacing:.05em">Wynik części zamkniętej</p>
+            <div id="score-title" class="score-big"></div>
+            <p id="score-feedback" class="muted"></p>
+          </div>
+          <div style="text-align:right">
+            <span class="xs muted" style="display:block">Szacowana ocena</span>
+            <span id="score-grade" class="score-grade"></span>
+          </div>
+        </div>
+        <div id="topic-breakdown" class="topic-grid"></div>
+      </section>
+
+      <div id="questions-container" class="stack-sm"></div>
+
+      <div class="card progress-bar-wrap no-print">
+        <p class="muted">Gotowy? Kliknij przycisk, aby zobaczyć wynik, ocenę i wyjaśnienia do wszystkich pytań.</p>
+        <button class="btn btn-primary" onclick="gradeQuiz()">Sprawdź wszystkie odpowiedzi</button>
+      </div>
+
+      <section class="stack-sm">
+        <div>
+          <h2>Część II: Zadania otwarte (jak na sprawdzianie)</h2>
+          <p class="muted" style="margin-top:4px">
+            Zapisz własne odpowiedzi pełnymi zdaniami, a potem kliknij „Pokaż wzorcową odpowiedź”, żeby sprawdzić, czy ująłeś najważniejsze punkty.
+          </p>
+        </div>
+        <div id="open-questions-container" class="stack-sm"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: SORTER -->
+    <section id="panel-sorter" class="stack hidden">
+      <div class="card progress-bar-wrap">
+        <div>
+          <h2>Klasyfikator: Element baśni czy science fiction?</h2>
+          <p class="muted" style="margin-top:4px">
+            Przyporządkuj każdy element z „Bajek robotów” do właściwej kategorii.
+          </p>
+        </div>
+        <div class="btn-row">
+          <span id="sorter-score" class="badge" style="font-size:13px;padding:6px 12px">0 / 12 poprawnych</span>
+          <button class="btn" onclick="resetSorter()">Resetuj</button>
+        </div>
+      </div>
+      <div id="sorter-container" class="sorter-grid"></div>
+    </section>
+
+    <!-- TAB 3: STUDY GUIDE -->
+    <section id="panel-guide" class="stack hidden">
+      <article class="card stack-sm">
+        <h2>1. Co to jest neologizm?</h2>
+        <div class="feedback-box feedback-info" style="margin-top:0">
+          <strong>Neologizm</strong> to <strong>nowo utworzony wyraz</strong> (albo nowe znaczenie lub połączenie wyrazów), który powstał w języku, aby nazwać nowe zjawisko, przedmiot lub wywołać efekt artystyczny i humorystyczny.
+        </div>
+        <div class="two-col">
+          <div class="subcard">
+            <div class="xs muted" style="font-weight:700;text-transform:uppercase">Po co powstają neologizmy?</div>
+            <ul class="clean-list">
+              <li><strong>Użytkowe (codzienne):</strong> nazywają nowe wynalazki i zjawiska (np. <em>smartfon, hejt, podcast, e-book</em>).</li>
+              <li><strong>Artystyczne (literackie):</strong> tworzy je pisarz na potrzeby książki – budują niezwykły świat i bawią czytelnika (tak robi Stanisław Lem!).</li>
+            </ul>
+          </div>
+          <div class="subcard">
+            <div class="xs muted" style="font-weight:700;text-transform:uppercase">Uwaga: Neologizm ≠ Archaizm!</div>
+            <ul class="clean-list">
+              <li><strong>Neologizm</strong> = wyraz <strong>nowy</strong> (np. <em>elektrosmok, cyberbroń</em>).</li>
+              <li><strong>Archaizm</strong> = wyraz <strong>dawny, przestarzały</strong> (np. <em>grody, bieży, waśń, azaliż</em>).</li>
+              <li>Lem <strong>łączy oba</strong> w jednym zdaniu, co tworzy zabawny kontrast!</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card stack-sm">
+        <h2>2. Neologizmy w „Bajkach robotów” – ściągawka</h2>
+        <p class="muted">
+          Lem najczęściej tworzył neologizmy przez dodanie przedrostków <strong>cyber-</strong> (od cybernetyki) i <strong>elektro-</strong> (od elektryczności) do zwykłych polskich słów albo przez połączenie dwóch wyrazów w jeden.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Grupa</th>
+                <th>Przykłady z lektury</th>
+                <th>Co oznaczają / jak powstały?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="white-space:nowrap"><strong>Z cząstką <code>cyber-</code></strong></td>
+                <td><em>cyberbroń, cyberwrogowie, cybergaje, cybergąszcze, cyberszafy, cybergęśle, cyberaki, cyberosy, cybermuchy, cyberkaemy, cybermaty</em></td>
+                <td class="muted">Przedrostek <em>cyber-</em> + zwykły wyraz (np. <em>cyber + gaje</em> = lasy/gaje z maszyn; <em>cyber + gęśle</em> = grające urządzenia zamiast dawnych instrumentów).</td>
+              </tr>
+              <tr>
+                <td style="white-space:nowrap"><strong>Z cząstką <code>elektro-</code></strong></td>
+                <td><em>elektrosmok, elektroskok, elektropazury, elektrosmoła, elektroprzyjaciel</em></td>
+                <td class="muted">Przedrostek <em>elektro-</em> + wyraz podstawowy. W „Bajce o maszynie cyfrowej...” pomyłka jednej litery zmienia <em>elektroskok</em> w <em>elektrosmoka</em>, a potem w <em>elektrosmołę</em>!</td>
+              </tr>
+              <tr>
+                <td style="white-space:nowrap"><strong>Połączenia i inne</strong></td>
+                <td><em>elektrycerz, bladawiec, Samowzbudnik, kosmolud, gwiazdolot</em></td>
+                <td class="muted"><em>Elektrycerz</em> = elektryczny + rycerz. <em>Bladawiec</em> = człowiek (tak roboty nazywają ludzi, bo są bladzi i miękcy zamiast metalowi!).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card stack-sm">
+        <h2>3. Cechy baśni a cechy science fiction</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:50%">Cechy baśni (i przykłady z Lema)</th>
+                <th style="width:50%">Cechy science fiction (i przykłady z Lema)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Nieokreślony czas i miejsce</strong> („dawno, dawno temu”, odległe królestwa).</td>
+                <td><strong>Akcja w kosmosie, na innych planetach i Księżycu</strong> (Kybera, Kryonia, odległe galaktyki).</td>
+              </tr>
+              <tr>
+                <td><strong>Typowi bohaterowie baśniowi:</strong> król, królewna, rycerze, smok, mędrcy, potwory.</td>
+                <td><strong>Bohaterowie to roboty, maszyny cyfrowe i konstruktorzy</strong> (Poleander, elektrycerze, Erg Samowzbudnik).</td>
+              </tr>
+              <tr>
+                <td><strong>Motywy wędrowne:</strong> walka ze smokiem, wyprawa po skarb, zdobycie ręki królewny, trzy próby / liczba 3.</td>
+                <td><strong>Zamiast magii i czarów działa nauka i technika:</strong> cybernetyka, matematyka (odejmowanie, pierwiastek), fizyka (ciepło, lód, grawitacja).</td>
+              </tr>
+              <tr>
+                <td><strong>Morał / przesłanie i szczęśliwe zakończenie</strong> (zwykle zło przegrywa, a król wyciąga nauczkę).</td>
+                <td><strong>Neologizmy techniczne i refleksja nad technologią:</strong> pokazanie, że nawet supernowoczesna technika nie usuwa ludzkich wad (pychy, chciwości, głupoty).</td>
+              </tr>
+              <tr>
+                <td><strong>Stylizacja na dawny język</strong> (archaizmy: <em>grody, bieży, waśń, dwakroć</em>).</td>
+                <td><strong>Słownictwo naukowe i techniczne</strong> (<em>maszyna cyfrowa, program, telegraf, strategia, cybernetyka</em>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card stack-sm">
+        <h2>4. Trzy najczęściej omawiane opowiadania w 6. klasie</h2>
+        <div class="three-col">
+          <div class="subcard stack-xs">
+            <h3>„Bajka o maszynie cyfrowej, co ze smokiem walczyła”</h3>
+            <p class="muted small">
+              Król <strong>Poleander Partobon</strong> (władca Kybery) uwielbia cybernetykę wojenną. Przez literówkę w rozkazie (<em>elektroskok</em> → <em>elektrosmok</em>) maszyna na Księżycu tworzy smoka. Stara maszyna strategiczna z podziemi pokonuje go matematyką (każe mu odjąć się od siebie). Gdy sama chce zostać elektrosmokiem, król tłucze jej lampy pantoflami i maszyna zamienia się w <strong>elektrosmołę</strong>. Król porzuca wojny.
+            </p>
+          </div>
+          <div class="subcard stack-xs">
+            <h3>„Trzej elektrycerze”</h3>
+            <p class="muted small">
+              Trzej rycerze – <strong>Mosiężny, Żelazny i Kwarcowy</strong> – ruszają na lodową planetę <strong>Kryonię</strong> po klejnoty Kryonidów. Dwaj pierwsi giną przez mróz. Najgroźniejszy Kwarcowy (który rozgrzewa się od myślenia) zostaje przechytrzony przez mędrca <strong>Baryona</strong>: Baryon pokazuje proste znaki palcami, Kwarcowy zaczyna myśleć, rozgrzewa się, topi lód pod sobą i wpada do oceanu.
+            </p>
+          </div>
+          <div class="subcard stack-xs">
+            <h3>„Jak Erg Samowzbudnik Bladawca pokonał”</h3>
+            <p class="muted small">
+              Król <strong>Boludar</strong> kolekcjonuje osobliwości i sprowadza żywego <strong>Bladawca</strong> (człowieka). Bladawiec zabiera kluczyk do nakręcania królewny <strong>Elektriny</strong>, przez co królewna zasypia. Zamiast szlachetnego rycerza jak w zwykłej baśni, Bladawca przechytrza sprytny <strong>Erg Samowzbudnik</strong>.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="no-print">
+      Powodzenia na sprawdzianie z „Bajek robotów” Stanisława Lema!
+    </footer>
+  </div>
+
+  <script>
+    const TOPICS = {
+      neologizm_def: 'Co to jest neologizm',
+      neologizm_lem: 'Neologizmy w lekturze',
+      basn: 'Cechy baśni',
+      scifi: 'Cechy science fiction'
+    };
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        topic: 'neologizm_def',
+        type: 'abcd',
+        text: 'Co to jest neologizm?',
+        options: [
+          'Wyraz przestarzały, który wyszedł już z użycia w języku polskim.',
+          'Nowo utworzony wyraz (lub nowe znaczenie/połączenie wyrazów) powstały w języku.',
+          'Wyraz zapożyczony z łaciny używany wyłącznie w średniowieczu.',
+          'Nazwa każdego robota występującego w literaturze fantastycznej.'
+        ],
+        correct: 1,
+        explanation: 'Neologizm (z gr. neos – nowy, logos – słowo) to nowy wyraz utworzony w języku, aby nazwać nowe zjawisko lub wywołać efekt artystyczny. Wyraz przestarzały to archaizm.'
+      },
+      {
+        id: 2,
+        topic: 'neologizm_def',
+        type: 'abcd',
+        text: 'W jakim głównym celu Stanisław Lem tworzył neologizmy artystyczne w „Bajkach robotów”?',
+        options: [
+          'Ponieważ zapomniał poprawnych polskich wyrazów.',
+          'Żeby tekst był trudniejszy do przeczytania dla uczniów.',
+          'Aby nazwać niezwykłe elementy kosmicznego świata, zbudować humor i połączyć baśń z techniką.',
+          'Ponieważ w latach 60. XX wieku nie istniały jeszcze zwykłe słowa opisujące królów i smoki.'
+        ],
+        correct: 2,
+        explanation: 'Neologizmy artystyczne u Lema nazywają fantastyczne wytwory świata robotów, wywołują uśmiech (komizm) i świetnie łączą styl dawnej baśni z nauką.'
+      },
+      {
+        id: 3,
+        topic: 'neologizm_def',
+        type: 'tf',
+        text: 'Oceń zdanie: Wyrazy takie jak „grody”, „waśń” czy „bieży”, których Lem używa w „Bajkach robotów”, są neologizmami.',
+        options: ['Prawda', 'Fałsz'],
+        correct: 1,
+        explanation: 'FAŁSZ! Wyrazy „grody”, „waśń” i „bieży” to archaizmy (wyrazy dawne, kojarzące się z dawnymi baśniami), a nie neologizmy.'
+      },
+      {
+        id: 4,
+        topic: 'neologizm_lem',
+        type: 'abcd',
+        text: 'W jaki sposób powstały neologizmy Lema: „cybergaje”, „cyberszafy”, „cyberbroń”, „cyberwrogowie”?',
+        options: [
+          'Przez skrócenie długich nazw naukowych.',
+          'Przez dodanie cząstki (przedrostka) „cyber-” do istniejących polskich wyrazów.',
+          'Przez przeczytanie zwykłych słów od tyłu.',
+          'Przez zamianę pierwszej litery na losową spółgłoskę.'
+        ],
+        correct: 1,
+        explanation: 'Lem dodał przedrostek „cyber-” (od słowa cybernetyka) do znanych wyrazów: gaje, szafy, broń, wrogowie.'
+      },
+      {
+        id: 5,
+        topic: 'neologizm_lem',
+        type: 'abcd',
+        text: 'Z połączenia jakich dwóch wyrazów powstał słynny neologizm „elektrycerz”?',
+        options: [
+          'elektron + cesarz',
+          'elektryczny (elektro-) + rycerz',
+          'elektrownia + szlachcic',
+          'element + pancerz'
+        ],
+        correct: 1,
+        explanation: '„Elektrycerz” powstał z nałożenia cząstki „elektro-” (elektryczny) i słowa „rycerz” – idealny przykład połączenia science fiction z baśnią!'
+      },
+      {
+        id: 6,
+        topic: 'neologizm_lem',
+        type: 'abcd',
+        text: 'Kogo w opowiadaniu „Jak Erg Samowzbudnik Bladawca pokonał” roboty nazywają neologizmem „bladawiec”?',
+        options: [
+          'Białego smoka z Księżyca.',
+          'Człowieka – istotę biologiczną o bladej, miękkiej skórze.',
+          'Zepsutego robota, z którego zeszła farba.',
+          'Króla lodowej planety Kryonii.'
+        ],
+        correct: 1,
+        explanation: 'Dla metalowych robotów człowiek (Homo) wydaje się dziwną, kruchą i bladą istotą, dlatego Lem nazwał go żartobliwie „bladawcem”.'
+      },
+      {
+        id: 7,
+        topic: 'neologizm_lem',
+        type: 'abcd',
+        text: 'W „Bajce o maszynie cyfrowej, co ze smokiem walczyła” dwukrotnie dochodzi do pomyłki w nazwie: najpierw „elektroskok” zmienia się w „elektrosmoka”, a na końcu „elektrosmok” zmienia się w…',
+        options: [
+          'elektrosłonia',
+          'elektrostół',
+          'elektrosmołę',
+          'elektrosmoka II'
+        ],
+        correct: 2,
+        explanation: 'Gdy król Poleander zaczął tłuc lampy starej maszyny pantoflami, poplątało jej się w programie i zamiast w „elektrosmoka” zamieniła się w czarną „elektrosmołę”.'
+      },
+      {
+        id: 8,
+        topic: 'neologizm_lem',
+        type: 'tf',
+        text: 'Oceń zdanie: W „Bajkach robotów” Lem używa wyłącznie poważnego, suchego języka naukowego i całkowicie unika słownictwa z dawnych baśni.',
+        options: ['Prawda', 'Fałsz'],
+        correct: 1,
+        explanation: 'FAŁSZ! Znak rozpoznawczy Lema to właśnie celowe mieszanie podniosłego, archaicznego stylu baśni z neologizmami i słownictwem technicznym.'
+      },
+      {
+        id: 9,
+        topic: 'basn',
+        type: 'abcd',
+        text: 'Który zestaw zawiera WYŁĄCZNIE cechy tradycyjnej baśni?',
+        options: [
+          'Nieokreślony czas i miejsce akcji, walka dobra ze złem, szczęśliwe zakończenie, motywy fantastyczne.',
+          'Dokładna data historyczna, podróże międzyplanetarne, brak fantastyki, opis prawdziwej bitwy.',
+          'Wyłącznie naukowo wyjaśnione zjawiska, komputery, brak morału, tylko realistyczni bohaterowie.',
+          'Rymowana budowa wiersza, brak fabuły, wyłącznie zwierzęta bez żadnych ludzi.'
+        ],
+        correct: 0,
+        explanation: 'Tradycyjna baśń ma nieokreślony czas i miejsce, fantastykę, wyraźny podział na dobro i zło, typowych bohaterów (król, rycerz, smok) oraz szczęśliwe zakończenie z morałem.'
+      },
+      {
+        id: 10,
+        topic: 'basn',
+        type: 'abcd',
+        text: 'Który element z „Bajki o maszynie cyfrowej, co ze smokiem walczyła” jest wyraźnym nawiązaniem do tradycyjnej baśni?',
+        options: [
+          'Wysłanie maszyny do produkcji broni na Księżyc.',
+          'Postać króla na tronie, potwór (smok) grożący królestwu oraz przemiana bohatera na końcu opowieści.',
+          'Wyciąganie pierwiastka i odejmowanie liczb przez maszynę.',
+          'Przesyłanie rozkazów za pomocą depeszy telegraficznej.'
+        ],
+        correct: 1,
+        explanation: 'Król w gronostajowym stroju, smok zagrażający państwu i morał (król przestaje prowadzić wojny) to klasyczne motywy baśniowe.'
+      },
+      {
+        id: 11,
+        topic: 'basn',
+        type: 'abcd',
+        text: 'Tytuł opowiadania „Trzej elektrycerze” oraz trzy polecenia matematyczne wydane elektrosmokowi nawiązują do znanej z baśni…',
+        options: [
+          'zasady realizmu historycznego.',
+          'magicznej liczby trzy (trójdzielności).',
+          'instrukcji obsługi komputera.',
+          'budowy artykułu prasowego.'
+        ],
+        correct: 1,
+        explanation: 'W tradycyjnych baśniach liczba trzy pojawia się bardzo często (trzej bracia, trzy życzenia, trzy zadania do wykonania). Lem świadomie wykorzystuje ten schemat!'
+      },
+      {
+        id: 12,
+        topic: 'basn',
+        type: 'tf',
+        text: 'Oceń zdanie: Zarówno w tradycyjnej baśni, jak i w „Bajkach robotów” czas wydarzeń jest nieokreślony (nie znamy dokładnego roku ani daty).',
+        options: ['Prawda', 'Fałsz'],
+        correct: 0,
+        explanation: 'PRAWDA! Podobnie jak w baśniach („dawno, dawno temu”), w „Bajkach robotów” czas akcji pozostaje nieokreślony – wydarzenia rozgrywają się w bliżej nieokreślonej, odległej przyszłości kosmicznych cywilizacji.'
+      },
+      {
+        id: 13,
+        topic: 'scifi',
+        type: 'abcd',
+        text: 'Co najbardziej odróżnia utwór science fiction (fantastykę naukową) od tradycyjnej baśni?',
+        options: [
+          'W science fiction nigdy nie ma bohaterów ani przygód.',
+          'W science fiction niezwykłe zjawiska opierają się na nauce i technice, a nie na czarach i magii.',
+          'Science fiction opisuje wyłącznie prawdziwe wydarzenia z przeszłości Ziemi.',
+          'W science fiction nie wolno używać humoru.'
+        ],
+        correct: 1,
+        explanation: 'To kluczowa różnica: w baśni działają czary, zaklęcia i wróżki, natomiast w science fiction niezwykłe wydarzenia wynikają z rozwoju nauki, technologii, fizyki lub matematyki.'
+      },
+      {
+        id: 14,
+        topic: 'scifi',
+        type: 'abcd',
+        text: 'W jaki sposób stara maszyna strategiczna z podziemi pokonała elektrosmoka?',
+        options: [
+          'Rzuciła na niego magiczne zaklęcie z księgi czarodzieja.',
+          'Wydała mu trzy polecenia matematyczne – gdy smok odjął się od siebie, po prostu zniknął.',
+          'Wystrzeliła w niego armatę z cyberprochem.',
+          'Uśpiła go śpiewem cyberszaf i cybergęśli.'
+        ],
+        correct: 1,
+        explanation: 'Maszyna użyła matematyki: kazała smokowi podzielić się przez siebie (został 1 smok), wyciągnąć z siebie pierwiastek (nadal 1), a na koniec odjąć się od siebie (1 - 1 = 0, więc zniknął!).'
+      },
+      {
+        id: 15,
+        topic: 'scifi',
+        type: 'abcd',
+        text: 'Jak mędrzec Baryon z opowiadania „Trzej elektrycerze” pokonał groźnego elektrycerza Kwarcowego?',
+        options: [
+          'Pokonał go w walce na miecze świetlne.',
+          'Wykorzystał wiedzę fizyczną: pokazał proste znaki, przez co Kwarcowy zaczął intensywnie myśleć, rozgrzał się i stopił lód pod sobą.',
+          'Zamienił go w sopel lodu za pomocą różdżki.',
+          'Przekupił go klejnotami ze skarbca Kryonidów.'
+        ],
+        correct: 1,
+        explanation: 'Kwarcowy rozgrzewał się, gdy myślał. Mędrzec Baryon sprytnie zmusił go do główkowania nad prostymi znakami palcami – ciepło stopiło lód pod rycerzem i elektrycerz wpadł do oceanu.'
+      },
+      {
+        id: 16,
+        topic: 'scifi',
+        type: 'tf',
+        text: 'Oceń zdanie: W „Bajkach robotów” roboty są idealnymi, bezbłędnymi maszynami pozbawionymi jakichkolwiek ludzkich wad i emocji.',
+        options: ['Prawda', 'Fałsz'],
+        correct: 1,
+        explanation: 'FAŁSZ! Roboty u Lema mają dokładnie te same wady co ludzie – bywają pyszne, chciwe, żądne władzy, próżne i nierozsądne. Lem pokazuje w ten sposób, że sama technika nie czyni nikogo mądrzejszym ani lepszym.'
+      }
+    ];
+
+    const OPEN_QUESTIONS = [
+      {
+        id: 'o1',
+        title: 'Zadanie otwarte 1 (Neologizmy)',
+        prompt: 'Wyjaśnij własnymi słowami, co to jest neologizm. Następnie podaj 3 przykłady neologizmów z „Bajek robotów” i krótko napisz, co oznaczają.',
+        modelAnswer: 'Neologizm to nowo utworzony wyraz (lub nowe znaczenie wyrazu), który powstał, aby nazwać nowe zjawisko albo uzyskać efekt artystyczny/humorystyczny.\n\nPrzykłady z „Bajek robotów”:\n• elektrycerz – mechaniczny, elektryczny rycerz (połączenie: elektro + rycerz),\n• elektrosmok – elektroniczny potwór przypominający smoka, powstały z błędu w depeszy,\n• bladawiec – człowiek (tak metalowe roboty nazywają istotę ludzką o bladej skórze),\n• cybergaje / cyberszafy / cyberbroń – lasy, szafy lub broń stworzone w świecie maszyn (z przedrostkiem cyber-).',
+        criteria: 'Na sprawdzianie punktowane są: 1) poprawna definicja neologizmu (nowy wyraz), 2) 3 trafne przykłady z lektury, 3) poprawne wyjaśnienie ich znaczenia.'
+      },
+      {
+        id: 'o2',
+        title: 'Zadanie otwarte 2 (Baśń + Science fiction)',
+        prompt: 'Wyjaśnij, dlaczego „Bajki robotów” łączą cechy baśni i literatury science fiction. Wymień po 3 cechy każdego z tych gatunków widoczne w lekturze.',
+        modelAnswer: 'Stanisław Lem wykorzystał schemat dawnej baśni, ale przeniósł go w futurystyczny świat kosmosu i zaawansowanej techniki.\n\nCechy baśni w lekturze:\n1. Nieokreślony czas wydarzeń.\n2. Typowi bohaterowie i motywy baśniowe (król, królewna, rycerze, smok, wyprawa po skarb, liczba trzy).\n3. Przesłanie / morał i stylizacja na dawny język (archaizmy).\n\nCechy science fiction w lekturze:\n1. Akcja rozgrywa się w kosmosie, na innych planetach i Księżycu.\n2. Bohaterami są roboty, maszyny cyfrowe i konstruktorzy.\n3. Zamiast czarów i magii działają nauka, technika, matematyka i fizyka (oraz liczne neologizmy techniczne).',
+        criteria: 'Pamiętaj, żeby wyraźnie oddzielić cechy baśni od cech science fiction i odnieść je do świata „Bajek robotów”.'
+      },
+      {
+        id: 'o3',
+        title: 'Zadanie otwarte 3 (Własny neologizm)',
+        prompt: 'Wymyśl własny neologizm w stylu Stanisława Lema (np. z cząstką „cyber-” lub „elektro-”) nazywający przedmiot lub sytuację ze szkoły i wyjaśnij, jak go utworzyłeś oraz co oznacza.',
+        modelAnswer: 'Przykładowe poprawne odpowiedzi:\n• „cyberściąga” (cyber- + ściąga) – elektroniczne urządzenie ukryte w długopisie, które podpowiada odpowiedzi na sprawdzianie.\n• „elektrodziennik” / „cyberdzwonek” (cyber- + dzwonek) – inteligentny dzwonek szkolny, który sam przedłuża przerwę, gdy uczniowie są zmęczeni.\n• „elektrotablica” lub „cyberplecak” (cyber- + plecak) – samobieżny plecak, który leci za uczniem do szkoły.',
+        criteria: 'Nauczycielka sprawdza: 1) czy wyraz jest rzeczywiście nowy (utworzony pomysłowo w stylu Lema), 2) czy widać sposób jego powstania (np. przedrostek cyber-/elektro- + znany wyraz), 3) czy definicja jest jasna.'
+      },
+      {
+        id: 'o4',
+        title: 'Zadanie otwarte 4 (Humor i przesłanie)',
+        prompt: 'Na czym polega humor w „Bajce o maszynie cyfrowej, co ze smokiem walczyła”? Podaj dwa konkretne przykłady z tego opowiadania.',
+        modelAnswer: 'Humor w opowiadaniu opiera się na połączeniu podniosłego świata królów i smoków z zabawnymi sytuacjami technicznymi i codziennymi:\n1. Pomyłki literowe (komizm słowny): błąd w rozkazie zmienia „elektroskok” w groźnego „elektrosmoka”, a na końcu „elektrosmoka” w zwykłą czarną „elektrosmołę”.\n2. Kontrast i absurd sytuacyjny: wielki, wojowniczy król Poleander w nocnym stroju i pantoflach tłucze lampy potężnej maszyny cyfrowej zwykłymi pantoflami, albo potężny smok daje się pokonać prostym działaniem matematycznym (odejmowaniem).',
+        criteria: 'Najważniejsze to podać konkretne przykłady z tekstu, a nie tylko napisać „bo było śmiesznie”.'
+      }
+    ];
+
+    const SORTER_ITEMS = [
+      { id: 1, text: 'Król Poleander zasiada na tronie w gronostajowym stroju.', answer: 'basn', hint: 'Postać króla i dworski, baśniowy strój to klasyka baśni.' },
+      { id: 2, text: 'Akcja rozgrywa się na planecie Kybera oraz na Księżycu.', answer: 'scifi', hint: 'Inne planety i przestrzeń kosmiczna to cecha science fiction.' },
+      { id: 3, text: 'Stara maszyna pokonuje smoka działaniem matematycznym (odejmowaniem).', answer: 'scifi', hint: 'Zamiast czarów czy magicznego miecza działa nauka – matematyka!' },
+      { id: 4, text: 'Trzej rycerze wyruszają w podróż, aby zdobyć słynne klejnoty.', answer: 'basn', hint: 'Wyprawa po skarb i liczba trzy to typowe motywy baśniowe.' },
+      { id: 5, text: 'W tekście pojawiają się neologizmy: cyberbroń, elektrosmok, elektrosmoła.', answer: 'scifi', hint: 'Neologizmy techniczne i cybernetyczne są charakterystyczne dla science fiction.' },
+      { id: 6, text: 'Czas wydarzeń jest nieokreślony – nie znamy żadnej konkretnej daty.', answer: 'basn', hint: 'Nieokreślony czas akcji („dawno temu...”) wywodzi się z baśni.' },
+      { id: 7, text: 'Bohaterami są roboty, konstruktorzy i myślące maszyny cyfrowe.', answer: 'scifi', hint: 'Roboty i maszyny cyfrowe to wizytówka fantastyki naukowej.' },
+      { id: 8, text: 'Król obiecuje rękę swojej córki królewny temu, kto ją uratuje.', answer: 'basn', hint: 'Zdobycie ręki królewny za wykonanie zadania to słynny motyw baśniowy.' },
+      { id: 9, text: 'Elektrycerz Kwarcowy rozgrzewa się od myślenia i topi lód pod sobą.', answer: 'scifi', hint: 'Zdarzenie wyjaśnione prawami fizyki (ciepło topi lód), a nie magią.' },
+      { id: 10, text: 'W opowiadaniu pojawiają się dawne wyrazy (archaizmy), np. „bieży”, „grody”, „waśń”.', answer: 'basn', hint: 'Stylizacja na dawną opowieść pochodzi z tradycji baśniowej.' },
+      { id: 11, text: 'Królewna Elektrina nie śpi od zaklęcia czarownicy, lecz dlatego, że zgubiła kluczyk do nakręcania.', answer: 'scifi', hint: 'Mechaniczna budowa bohaterki (nakręcanie kluczykiem) to pomysł science fiction!' },
+      { id: 12, text: 'Na końcu król wyciąga nauczkę, zmienia swoje postępowanie i nastaje pokój.', answer: 'basn', hint: 'Przemiana bohatera, szczęśliwe zakończenie i morał to cechy baśni.' }
+    ];
+
+    let userAnswers = {};
+    let quizGraded = false;
+    let sorterAnswers = {};
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('theme-btn').textContent = theme === 'dark' ? 'Tryb jasny' : 'Tryb ciemny';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('bajki-theme', next); } catch (e) {}
+    }
+
+    (function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem('bajki-theme'); } catch (e) {}
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      } else {
+        applyTheme('light');
+      }
+    })();
+
+    function switchTab(tab) {
+      ['test', 'sorter', 'guide'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === tab));
+      });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      let currentTopic = null;
+      QUESTIONS.forEach((q, idx) => {
+        if (q.topic !== currentTopic) {
+          currentTopic = q.topic;
+          const heading = document.createElement('div');
+          heading.className = 'section-kicker';
+          heading.textContent = TOPICS[q.topic];
+          container.appendChild(heading);
+        }
+
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const chosen = userAnswers[q.id];
+        const instant = document.getElementById('instant-mode').checked;
+        const showFeedback = quizGraded || (instant && chosen !== undefined);
+
+        const typeBadge = q.type === 'tf' ? 'Prawda / Fałsz' : 'Wybór A–D';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        let optionsHtml = '';
+        q.options.forEach((opt, oIdx) => {
+          let cls = 'opt-btn';
+          if (showFeedback) {
+            if (oIdx === q.correct) cls += ' correct';
+            else if (chosen === oIdx && oIdx !== q.correct) cls += ' wrong';
+          } else if (chosen === oIdx) {
+            cls += ' selected';
+          }
+          const prefix = q.type === 'tf' ? (oIdx === 0 ? 'P' : 'F') : letters[oIdx];
+          optionsHtml += `
+            <button type="button" onclick="selectAnswer(${q.id}, ${oIdx})" class="${cls}">
+              <span class="opt-key">${prefix}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+
+        let feedbackHtml = '';
+        if (showFeedback) {
+          const isCorrect = chosen === q.correct;
+          const badge = chosen === undefined
+            ? '<span class="text-warn">Brak odpowiedzi</span>'
+            : (isCorrect ? '<span class="text-ok">Dobrze! (+1 pkt)</span>' : '<span class="text-err">Niepoprawnie (0 pkt)</span>');
+          feedbackHtml = `
+            <div class="feedback-box ${isCorrect ? 'feedback-ok' : 'feedback-err'}">
+              <div style="margin-bottom:4px">${badge}</div>
+              <p>${q.explanation}</p>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="q-header">
+            <h3><span class="muted">${idx + 1}.</span> ${q.text}</h3>
+            <span class="q-type">${typeBadge}</span>
+          </div>
+          <div class="${q.type === 'tf' ? 'options-tf' : 'options-list'}">
+            ${optionsHtml}
+          </div>
+          ${feedbackHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function selectAnswer(qId, optIdx) {
+      if (quizGraded) return;
+      userAnswers[qId] = optIdx;
+      renderQuestions();
+    }
+
+    function updateProgress() {
+      const answered = Object.keys(userAnswers).length;
+      const total = QUESTIONS.length;
+      document.getElementById('progress-label').textContent = `${answered} / ${total} odpowiedzi`;
+      document.getElementById('progress-bar').style.width = `${Math.round((answered / total) * 100)}%`;
+    }
+
+    function getPolishGrade(pct) {
+      if (pct >= 98) return '6 (celujący)';
+      if (pct >= 90) return '5 (bardzo dobry)';
+      if (pct >= 75) return '4 (dobry)';
+      if (pct >= 50) return '3 (dostateczny)';
+      if (pct >= 30) return '2 (dopuszczający)';
+      return '1 (niedostateczny)';
+    }
+
+    function gradeQuiz() {
+      quizGraded = true;
+      renderQuestions();
+
+      let score = 0;
+      const topicStats = {};
+      Object.keys(TOPICS).forEach(k => topicStats[k] = { ok: 0, total: 0 });
+
+      QUESTIONS.forEach(q => {
+        topicStats[q.topic].total++;
+        if (userAnswers[q.id] === q.correct) {
+          score++;
+          topicStats[q.topic].ok++;
+        }
+      });
+
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+      const banner = document.getElementById('score-banner');
+      banner.classList.remove('hidden');
+      document.getElementById('score-title').textContent = `${score} / ${QUESTIONS.length} pkt (${pct}%)`;
+      document.getElementById('score-grade').textContent = getPolishGrade(pct);
+
+      let msg = '';
+      if (pct >= 90) msg = 'Świetna robota! Masz opanowane wszystkie najważniejsze zagadnienia na sprawdzian.';
+      else if (pct >= 75) msg = 'Bardzo dobry wynik! Przejrzyj wyjaśnienia przy błędnych pytaniach i rzuć okiem na ściągawkę.';
+      else if (pct >= 50) msg = 'Niezły początek! Powtórz słabsze działy w zakładce „Ściągawka do nauki” i spróbuj jeszcze raz.';
+      else msg = 'Warto powtórzyć materiał! Zajrzyj do zakładki „Ściągawka do nauki” oraz zagraj w „Baśń czy Sci-Fi?”, a potem powtórz test.';
+      document.getElementById('score-feedback').textContent = msg;
+
+      const breakdown = document.getElementById('topic-breakdown');
+      breakdown.innerHTML = '';
+      Object.keys(TOPICS).forEach(k => {
+        const s = topicStats[k];
+        const div = document.createElement('div');
+        div.className = 'topic-pill';
+        div.innerHTML = `<span>${TOPICS[k]}</span><strong>${s.ok}/${s.total}</strong>`;
+        breakdown.appendChild(div);
+      });
+
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetQuiz() {
+      userAnswers = {};
+      quizGraded = false;
+      document.getElementById('score-banner').classList.add('hidden');
+      renderQuestions();
+      document.querySelectorAll('.open-textarea').forEach(el => el.value = '');
+      document.querySelectorAll('.open-answer').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.open-toggle-btn').forEach(el => el.textContent = 'Pokaż wzorcową odpowiedź');
+    }
+
+    function renderOpenQuestions() {
+      const container = document.getElementById('open-questions-container');
+      container.innerHTML = '';
+      OPEN_QUESTIONS.forEach(oq => {
+        const card = document.createElement('article');
+        card.className = 'card stack-sm';
+        card.innerHTML = `
+          <div>
+            <div class="xs muted" style="font-weight:700;text-transform:uppercase;margin-bottom:4px">${oq.title}</div>
+            <h3>${oq.prompt}</h3>
+          </div>
+          <textarea class="open-textarea" placeholder="Wpisz tutaj swoją odpowiedź..."></textarea>
+          <div class="no-print">
+            <button type="button" class="btn open-toggle-btn" onclick="toggleOpenAnswer('${oq.id}', this)">Pokaż wzorcową odpowiedź</button>
+          </div>
+          <div id="ans-${oq.id}" class="open-answer hidden feedback-box feedback-info stack-xs" style="margin-top:0">
+            <strong>Wzorcowa odpowiedź:</strong>
+            <p class="pre-line">${oq.modelAnswer}</p>
+            <p class="xs muted" style="padding-top:8px;border-top:1px solid var(--border)"><strong>Wskazówka:</strong> ${oq.criteria}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleOpenAnswer(id, btn) {
+      const box = document.getElementById('ans-' + id);
+      const hidden = box.classList.toggle('hidden');
+      btn.textContent = hidden ? 'Pokaż wzorcową odpowiedź' : 'Ukryj wzorcową odpowiedź';
+    }
+
+    function renderSorter() {
+      const container = document.getElementById('sorter-container');
+      container.innerHTML = '';
+
+      let okCount = 0;
+      SORTER_ITEMS.forEach(item => {
+        const picked = sorterAnswers[item.id];
+        const isCorrect = picked === item.answer;
+        if (picked && isCorrect) okCount++;
+
+        const card = document.createElement('div');
+        card.className = 'card sorter-card' + (picked ? (isCorrect ? ' feedback-ok' : ' feedback-err') : '');
+        card.innerHTML = `
+          <p style="font-weight:600;font-size:14.5px">${item.id}. ${item.text}</p>
+          <div class="stack-xs">
+            <div class="sorter-btns">
+              <button type="button" onclick="pickSorter(${item.id}, 'basn')"
+                class="sorter-btn ${picked === 'basn' ? (isCorrect ? 'correct' : 'wrong') : ''}">
+                Cecha baśni
+              </button>
+              <button type="button" onclick="pickSorter(${item.id}, 'scifi')"
+                class="sorter-btn ${picked === 'scifi' ? (isCorrect ? 'correct' : 'wrong') : ''}">
+                Cecha science fiction
+              </button>
+            </div>
+            ${picked ? `<p class="xs"><span class="${isCorrect ? 'text-ok' : 'text-err'}">${isCorrect ? 'Brawo!' : 'Prawidłowa kategoria: ' + (item.answer === 'basn' ? 'Cecha baśni' : 'Cecha science fiction') + '.'}</span> ${item.hint}</p>` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('sorter-score').textContent = `${okCount} / ${SORTER_ITEMS.length} poprawnych`;
+    }
+
+    function pickSorter(id, choice) {
+      sorterAnswers[id] = choice;
+      renderSorter();
+    }
+
+    function resetSorter() {
+      sorterAnswers = {};
+      renderSorter();
+    }
+
+    document.getElementById('instant-mode').addEventListener('change', renderQuestions);
+
+    renderQuestions();
+    renderOpenQuestions();
+    renderSorter();
+  </script>
+</body>
+</html>
